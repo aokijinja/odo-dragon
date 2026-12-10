@@ -19,8 +19,8 @@ async function buildScene() {
   const tracking = new MindARThree({
     container,
     imageTargetSrc: './sign.mind',
-    filterMinCF: 0.0005,
-    filterBeta: 0.01,
+    filterMinCF: 0.0001,
+    filterBeta: 0.001,
     uiLoading: 'no',
     uiScanning: 'no',
     uiError: 'no',
