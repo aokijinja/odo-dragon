@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <title>檍神社｜巫女猫AR</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #191715; color: #fff8ee; font: 16px system-ui, sans-serif; }
+    #camera { position: fixed; inset: 0; overflow: hidden; }
+    main { position: fixed; z-index: 2; inset: 0; display: grid; place-items: center; padding: 20px; background: #241b16; }
+    [hidden] { display: none !important; }
+    section { width: min(100%, 340px); text-align: center; }
+    h1 { margin: 0 0 12px; font-size: 26px; }
+    p { line-height: 1.55; }
+    img { width: 168px; border-radius: 8px; }
+    button { font: inherit; font-weight: 700; border: 0; border-radius: 9px; cursor: pointer; padding: 12px 18px; background: #faecd5; color: #321813; }
+    button:disabled { opacity: .65; }
+    #status { position: fixed; z-index: 1; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; margin: 0; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); padding: 9px 14px; background: #171310dc; border-radius: 9px; text-align: center; }
+    #stop { position: fixed; z-index: 1; top: calc(12px + env(safe-area-inset-top)); right: 12px; }
+    #error { font-size: 14px; color: #ffc6ad; }
+  </style>
+  <script type="importmap">
+    {"imports":{"three":"./vendor/three.js","three/addons/renderers/CSS3DRenderer.js":"./vendor/CSS3DRenderer.js"}}
+  </script>
+</head>
+<body>
+  <div id="camera" aria-hidden="true"></div>
+  <p id="status" aria-live="polite" hidden>小さな木箱の「おみくじ」を映してください</p>
+  <button id="stop" hidden>終了</button>
+  <main id="intro">
+    <section>
+      <h1>檍神社の巫女猫AR</h1>
+      <img src="./omikuji.jpg" alt="「おみくじ」と書かれた小さな四角い木箱の正面">
+      <p>小さな木箱の「おみくじ」が読める距離まで近づき、正面から映してください。</p>
+      <button id="start">カメラを起動</button>
+      <p id="error" aria-live="polite"></p>
+    </section>
+  </main>
+  <script type="module" src="./ar.js"></script>
+  <script>
+    setTimeout(() => {
+      if (!document.querySelector('#start').dataset.ready) {
+        document.querySelector('#error').textContent = 'ARを読み込めませんでした。SafariでHTTPSの公開URLを開いてください。';
+      }
+    }, 5000);
+  </script>
+</body>
+</html>
