@@ -121,7 +121,7 @@ async function start() {
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     const signal = current.abort.signal;
     const [target, modelBytes] = await Promise.all(
-      ['./ameku-shrine.mind', './ameku-ameku.glb'].map(async path => {
+      ['./ameku-shrine.mind', './ameku-no-pedestal.glb'].map(async path => {
         const response = await fetch(path, { signal });
         if (!response.ok) throw new Error('Asset unavailable: ' + path);
         return response.arrayBuffer();
@@ -135,7 +135,7 @@ async function start() {
 
     // Marker width is the unit. Positive X is the viewer's right on the front of the stone.
     model.position.set(0.64, -0.50, 0.08);
-    model.scale.setScalar(3.09);
+    model.scale.setScalar(4.635);
     anchor.add(model);
     controller.dummyRun(video);
     renderer.setAnimationLoop(() => renderer.render(scene, camera));
