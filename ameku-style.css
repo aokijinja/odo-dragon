@@ -1,0 +1,23 @@
+:root{color-scheme:dark;font-family:system-ui,sans-serif;background:#161912;color:#fff7e9}
+*{box-sizing:border-box}
+body{margin:0}
+[hidden]{display:none!important}
+#intro{display:grid;place-items:center;min-height:100dvh;padding:clamp(12px,4vw,32px)}
+.card{width:min(100%,460px);overflow:hidden;border:1px solid #4a4335;border-radius:24px;background:#22241b;box-shadow:0 20px 55px #0005}
+.hero{height:clamp(175px,34dvh,325px);background:#333 url('./ameku-shrine.webp') center 56% / contain no-repeat}
+.content{padding:24px}
+.shrine{margin:0;color:#efc491;font-size:1rem;letter-spacing:.18em}
+h1{margin:.25rem 0 1rem;font-family:"Hiragino Mincho ProN","Yu Mincho",serif;font-size:clamp(2rem,7vw,2.8rem);font-weight:600}
+.instructions{display:flex;align-items:center;gap:16px;line-height:1.7;margin-bottom:20px}
+.instructions img{object-fit:cover;flex:none;border-radius:6px}
+.instructions p{margin:0;color:#eeeadc}
+button{border:0;border-radius:12px;font:inherit;font-weight:700;cursor:pointer}
+#start{width:100%;min-height:52px;padding:12px;background:#2e6272;color:white}
+#start:disabled{opacity:.68;cursor:wait}
+#notice{color:#e2d5bc;margin:12px 0 0;min-height:1.5em;line-height:1.5;font-size:.9rem}
+#ar,#viewport{position:fixed;inset:0;overflow:hidden;background:#171912}
+#viewport video,#viewport canvas{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+#close,#status{position:absolute;z-index:2;background:#13160ee8;color:white}
+#close{top:max(14px,env(safe-area-inset-top));right:max(14px,env(safe-area-inset-right));min-height:44px;padding:10px 17px}
+#status{bottom:max(18px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:calc(100% - 32px);text-align:center;border-radius:16px;padding:10px 14px;margin:0;line-height:1.5}
+#guide{pointer-events:none;position:absolute;left:48%;top:55%;transform:translate(-50%,-50%);width:clamp(84px,30vw,155px);aspect-ratio:0.70;border:2px solid #fff7e9;border-radius:12px;box-shadow:0 0 0 1px #0009}
