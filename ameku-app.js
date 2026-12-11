@@ -135,7 +135,7 @@ async function start() {
 
     // Marker width is the unit. Positive X is the viewer's right on the front of the stone.
     model.position.set(0.64, -0.50, 0.08);
-    model.scale.setScalar(1.03);
+    model.scale.setScalar(3.09);
     anchor.add(model);
     controller.dummyRun(video);
     renderer.setAnimationLoop(() => renderer.render(scene, camera));
