@@ -2,7 +2,7 @@ const status = document.querySelector('#status');
 const button = document.querySelector('#start');
 const container = document.querySelector('#camera');
 const aimText = '白い「小戸池」の案内板の文字面を画面に入れてください。';
-const modelPath = './Aoki_Odo_Dragon_Silver_Blue_v22.glb';
+const modelPath = './Aoki_Odo_Blue_Dragon_Ascending_Stride.glb';
 
 // Model placement in units of one sign width. Adjust on site.
 const placement = { x: 1.55, y: -0.75, z: -2.6, height: 3.0, yaw: 0 };
