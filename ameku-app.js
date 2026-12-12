@@ -12,7 +12,7 @@ const closeButton = document.querySelector('#close');
 const guide = document.querySelector('#guide');
 const status = document.querySelector('#status');
 const notice = document.querySelector('#notice');
-const scanMessage = '「安産子育地蔵」の白い札と、その周りの石を枠に入れてください。';
+const scanMessage = '地蔵の石像全体、または「安産子育地蔵」の白い札をカメラに映してください。';
 let session;
 
 function stop() {
@@ -94,7 +94,8 @@ async function start() {
     anchor.visible = false;
     anchor.matrixAutoUpdate = false;
     scene.add(anchor);
-    const markerCoordinates = new THREE.Matrix4();
+    let markerCoordinates;
+    let activeTarget = null;
     const markerMatrix = new THREE.Matrix4();
     const nextPosition = new THREE.Vector3();
     const nextRotation = new THREE.Quaternion();
@@ -137,11 +138,19 @@ async function start() {
       maxTrack: 1,
       warmupTolerance: 3,
       missTolerance: 12,
-      onUpdate({ type, worldMatrix }) {
+      onUpdate({ type, targetIndex, worldMatrix }) {
         if (type !== 'updateMatrix' || current !== session) return;
         const found = worldMatrix !== null;
-        if (found) updateMarkerPose(worldMatrix);
-        else lastPoseTime = null;
+        if (found) {
+          if (targetIndex !== activeTarget) lastPoseTime = null;
+          activeTarget = targetIndex;
+          markerCoordinates = targetCoordinates[targetIndex];
+          updateMarkerPose(worldMatrix);
+        } else {
+          if (targetIndex !== activeTarget) return;
+          activeTarget = null;
+          lastPoseTime = null;
+        }
         if (found !== anchor.visible) {
           anchor.visible = found;
           guide.hidden = found;
@@ -154,7 +163,7 @@ async function start() {
     camera.projectionMatrixInverse.copy(camera.projectionMatrix).invert();
     const signal = current.abort.signal;
     const [target, modelBytes] = await Promise.all(
-      ['./ameku-shrine.mind', './ameku-no-pedestal.glb'].map(async path => {
+      ['./ameku-targets.mind', './ameku-no-pedestal.glb'].map(async path => {
         const response = await fetch(path, { signal });
         if (!response.ok) throw new Error('Asset unavailable: ' + path);
         return response.arrayBuffer();
@@ -163,8 +172,23 @@ async function start() {
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const model = (await loader.parseAsync(modelBytes, '')).scene;
     if (current !== session) return;
-    const { dimensions: [[width, height]] } = controller.addImageTargetsFromBuffer(target);
-    markerCoordinates.makeScale(width, width, width).setPosition(width / 2, height / 2, 0);
+    const { dimensions } = controller.addImageTargetsFromBuffer(target);
+    // Plaque center and height as fractions of each reference image's width.
+    const previousPlaque = { x: 151 / 256 - 0.5, y: (369 / 2 - 184) / 256, height: 260 / 256 };
+    const plaques = [
+      { x: 277 / 1152 - 0.5, y: (1536 / 2 - 1010) / 1152, height: 157 / 1152 },
+      { x: 133 / 273 - 0.5, y: (630 / 2 - 314) / 273, height: 590 / 273 }
+    ];
+    const targetCoordinates = dimensions.map(([width, height], index) => {
+      const plaque = plaques[index];
+      const ratio = plaque.height / previousPlaque.height;
+      const scale = width * ratio;
+      return new THREE.Matrix4().makeScale(scale, scale, scale).setPosition(
+        width * (0.5 + plaque.x - ratio * previousPlaque.x),
+        height / 2 + width * (plaque.y - ratio * previousPlaque.y),
+        0
+      );
+    });
 
     // Marker width is the unit. Positive X is the viewer's right on the front of the stone.
     model.position.set(0.64, -0.50, 0.08);
