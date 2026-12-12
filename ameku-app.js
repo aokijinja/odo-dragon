@@ -95,6 +95,41 @@ async function start() {
     anchor.matrixAutoUpdate = false;
     scene.add(anchor);
     const markerCoordinates = new THREE.Matrix4();
+    const markerMatrix = new THREE.Matrix4();
+    const nextPosition = new THREE.Vector3();
+    const nextRotation = new THREE.Quaternion();
+    const nextScale = new THREE.Vector3();
+    const position = new THREE.Vector3();
+    const rotation = new THREE.Quaternion();
+    const scale = new THREE.Vector3();
+    let lastPoseTime = null;
+
+    function updateMarkerPose(worldMatrix) {
+      markerMatrix.fromArray(worldMatrix).multiply(markerCoordinates);
+      markerMatrix.decompose(nextPosition, nextRotation, nextScale);
+      const now = performance.now();
+      if (lastPoseTime === null) {
+        position.copy(nextPosition);
+        rotation.copy(nextRotation);
+        scale.copy(nextScale);
+      } else {
+        const dt = Math.min((now - lastPoseTime) / 1000, 0.1);
+        const markerWidth = Math.abs(nextScale.x);
+        const translation = position.distanceTo(nextPosition) / markerWidth;
+        const angle = rotation.angleTo(nextRotation);
+        // Ignore tiny pose changes while holding still. Follow deliberate movement faster.
+        if (translation > 0.004) {
+          position.lerp(nextPosition, 1 - Math.exp(-dt / (translation > 0.12 ? 0.065 : 0.18)));
+        }
+        if (angle > THREE.MathUtils.degToRad(0.35)) {
+          rotation.slerp(nextRotation, 1 - Math.exp(-dt / (angle > 0.14 ? 0.075 : 0.22)));
+        }
+        scale.lerp(nextScale, 1 - Math.exp(-dt / 0.18));
+      }
+      lastPoseTime = now;
+      anchor.matrix.compose(position, rotation, scale);
+      anchor.matrixWorldNeedsUpdate = true;
+    }
 
     const controller = new Controller({
       inputWidth: current.width,
@@ -105,10 +140,8 @@ async function start() {
       onUpdate({ type, worldMatrix }) {
         if (type !== 'updateMatrix' || current !== session) return;
         const found = worldMatrix !== null;
-        if (found) {
-          anchor.matrix.fromArray(worldMatrix).multiply(markerCoordinates);
-          anchor.matrixWorldNeedsUpdate = true;
-        }
+        if (found) updateMarkerPose(worldMatrix);
+        else lastPoseTime = null;
         if (found !== anchor.visible) {
           anchor.visible = found;
           guide.hidden = found;
