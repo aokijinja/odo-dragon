@@ -29,21 +29,21 @@
 </head>
 <body>
   <div id="camera" aria-hidden="true"></div>
-  <p id="status" aria-live="polite" hidden>おみくじ箱の文字、または鳥居の金色の猫を映してください</p>
+  <p id="status" aria-live="polite" hidden>おみくじ箱の文字、または稲荷鳥居の金色の猫を映してください</p>
   <button id="stop" hidden>終了</button>
   <main id="intro">
     <section>
       <h1>檍神社の巫女猫AR</h1>
       <div class="targets">
         <figure><img src="./omikuji.jpg" alt="「おみくじ」と書かれた小さな四角い木箱の正面"><figcaption>おみくじ箱</figcaption></figure>
-        <figure><img src="./torii-cat.jpg" alt="鳥居の赤い柱の金色の猫の絵"><figcaption>鳥居の金色の猫</figcaption></figure>
+        <figure><img src="./torii-cat.jpg" alt="稲荷鳥居の赤い柱の金色の猫の絵"><figcaption>稲荷鳥居の金色の猫</figcaption></figure>
       </div>
       <p>どちらかの絵や文字がはっきり映る距離まで近づき、正面から映してください。</p>
       <button id="start">カメラを起動</button>
       <p id="error" aria-live="polite"></p>
     </section>
   </main>
-  <script type="module" src="./ar.js?v=20261218"></script>
+  <script type="module" src="./ar.js?v=20261218-2"></script>
   <script>
     setTimeout(() => {
       if (!document.querySelector('#start').dataset.ready) {

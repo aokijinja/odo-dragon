@@ -8,7 +8,7 @@ const stop = document.querySelector('#stop');
 const intro = document.querySelector('#intro');
 const status = document.querySelector('#status');
 const error = document.querySelector('#error');
-const scanMessage = 'おみくじ箱の文字、または鳥居の金色の猫を映してください';
+const scanMessage = 'おみくじ箱の文字、または稲荷鳥居の金色の猫を映してください';
 
 function releaseCamera(ar) {
   if (!ar) return;
