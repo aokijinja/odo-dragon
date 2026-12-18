@@ -13,7 +13,10 @@
     section { width: min(100%, 340px); text-align: center; }
     h1 { margin: 0 0 12px; font-size: 26px; }
     p { line-height: 1.55; }
-    img { width: 168px; border-radius: 8px; }
+    img { width: 100%; height: 132px; object-fit: contain; background: #191715; border-radius: 8px; }
+    .targets { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    figure { margin: 0; min-width: 0; }
+    figcaption { margin-top: 4px; font-size: 14px; }
     button { font: inherit; font-weight: 700; border: 0; border-radius: 9px; cursor: pointer; padding: 12px 18px; background: #faecd5; color: #321813; }
     button:disabled { opacity: .65; }
     #status { position: fixed; z-index: 1; bottom: calc(16px + env(safe-area-inset-bottom)); left: 50%; margin: 0; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); padding: 9px 14px; background: #171310dc; border-radius: 9px; text-align: center; }
@@ -26,18 +29,21 @@
 </head>
 <body>
   <div id="camera" aria-hidden="true"></div>
-  <p id="status" aria-live="polite" hidden>小さな木箱の「おみくじ」を映してください</p>
+  <p id="status" aria-live="polite" hidden>おみくじ箱の文字、または鳥居の金色の猫を映してください</p>
   <button id="stop" hidden>終了</button>
   <main id="intro">
     <section>
       <h1>檍神社の巫女猫AR</h1>
-      <img src="./omikuji.jpg" alt="「おみくじ」と書かれた小さな四角い木箱の正面">
-      <p>小さな木箱の「おみくじ」が読める距離まで近づき、正面から映してください。</p>
+      <div class="targets">
+        <figure><img src="./omikuji.jpg" alt="「おみくじ」と書かれた小さな四角い木箱の正面"><figcaption>おみくじ箱</figcaption></figure>
+        <figure><img src="./torii-cat.jpg" alt="鳥居の赤い柱の金色の猫の絵"><figcaption>鳥居の金色の猫</figcaption></figure>
+      </div>
+      <p>どちらかの絵や文字がはっきり映る距離まで近づき、正面から映してください。</p>
       <button id="start">カメラを起動</button>
       <p id="error" aria-live="polite"></p>
     </section>
   </main>
-  <script type="module" src="./ar.js"></script>
+  <script type="module" src="./ar.js?v=20261218"></script>
   <script>
     setTimeout(() => {
       if (!document.querySelector('#start').dataset.ready) {

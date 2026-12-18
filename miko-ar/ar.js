@@ -8,7 +8,7 @@ const stop = document.querySelector('#stop');
 const intro = document.querySelector('#intro');
 const status = document.querySelector('#status');
 const error = document.querySelector('#error');
-const scanMessage = '小さな木箱の「おみくじ」を映してください';
+const scanMessage = 'おみくじ箱の文字、または鳥居の金色の猫を映してください';
 
 function releaseCamera(ar) {
   if (!ar) return;
@@ -26,7 +26,6 @@ start.addEventListener('click', async () => {
     error.textContent = 'SafariでHTTPSの公開URLを開いてください。';
     return;
   }
-
   start.disabled = true;
   start.textContent = '準備中…';
   try {
@@ -39,7 +38,7 @@ start.addEventListener('click', async () => {
 
     const ar = new MindARThree({
       container: camera,
-      imageTargetSrc: './omikuji.mind',
+      imageTargetSrc: './gamachan-targets.mind',
       maxTrack: 1,
       filterMinCF: 0.001,
       filterBeta: 12,
@@ -50,25 +49,37 @@ start.addEventListener('click', async () => {
       uiError: 'no'
     });
     activeAR = ar;
-    const anchor = ar.addAnchor(0);
+    // Index 0: original omikuji; index 1: torii pillar.
+    const anchors = [ar.addAnchor(0), ar.addAnchor(1)];
     const cat = new Group();
     model.position.sub(new Vector3(center.x, bounds.min.y, center.z));
     cat.add(model);
     cat.scale.setScalar(0.94 / height);
     cat.position.set(0, 0.39, 0.12);
-    anchor.group.add(cat);
+    anchors[0].group.add(cat);
 
     ar.scene.add(new HemisphereLight(0xfff4e6, 0xb9a7a6, 1.65));
     const light = new DirectionalLight(0xfff8ef, 1.25);
     light.position.set(-2, 3, 4);
     ar.scene.add(light);
 
-    anchor.onTargetFound = () => { status.hidden = true; document.body.dataset.tracking = 'found'; };
-    anchor.onTargetLost = () => { status.hidden = false; document.body.dataset.tracking = 'lost'; };
+    const updateStatus = () => {
+      const visible = anchors.some(anchor => anchor.visible);
+      status.hidden = visible;
+      document.body.dataset.tracking = visible ? 'found' : 'lost';
+    };
+    anchors.forEach((anchor, index) => {
+      anchor.onTargetFound = () => {
+        anchor.group.add(cat);
+        cat.position.set(0, index === 0 ? 0.39 : 0.48, 0.12);
+        updateStatus();
+      };
+      anchor.onTargetLost = updateStatus;
+    });
     await ar.start();
     intro.hidden = true;
     status.textContent = scanMessage;
-    status.hidden = anchor.visible;
+    status.hidden = anchors.some(anchor => anchor.visible);
     stop.hidden = false;
     ar.renderer.setAnimationLoop(() => ar.renderer.render(ar.scene, ar.camera));
   } catch (problem) {
